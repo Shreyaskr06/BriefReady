@@ -35,3 +35,5 @@ No attachment ingestion, persistent project history, collaboration accounts, ver
 Unit tests and authored fixture benchmarks establish deterministic behavior under the tested conditions. Browser tests establish the interactions and viewport conditions they actually exercise. Neither establishes real-model semantic accuracy, a production latency service level, or usability success with representative freelancers.
 
 The proposal's ≥95% semantic support, ≥90% blocker detection, two-reviewer assessment, and 5–8-person pilot remain evaluation goals until independently measured. Public holdout-labelled cases are a reproducible reserved subset, not a blinded test set. See [EVALUATION.md](EVALUATION.md) for the protocol and actual recorded results.
+
+The provider deadline is clamped to 1,000–12,000 ms (default 9,000) to leave time for a fallback inside the 15-second Vercel function budget. Provider response bodies are streamed with a 250,000-byte cap. Local dev uses a lightweight Node process; restart it after server edits.

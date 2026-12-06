@@ -52,6 +52,7 @@ The implementation verification record is completed only after commands are exec
 | --- | --- |
 | Unit/API suite (`npm test`) | Passed locally: 57 tests |
 | Type check and production build (`npm run build`) | Passed locally: TypeScript and Vite production build |
+| Playwright HTTP suite (`npm run test:e2e -- tests/e2e/http.spec.ts`) | Passed locally: 6 checks across both configured project profiles; no browser required |
 | Browser suite (`npm run test:e2e`) | Local launch blocked by macOS sandbox Mach-port permissions; 28 browser cases authored, not executed. GitHub CI activation blocked by credential workflow scope |
 | Authored-fixture corpus (`npm run benchmark`) | Passed locally: 40/40 authored fixtures (28 development + 12 open reserved cases) |
 | Live-provider corpus (`npm run benchmark:live`) | Not run; requires configured credentials |
@@ -62,3 +63,7 @@ The implementation verification record is completed only after commands are exec
 Any later report must identify the revision tested and update these rows with observed results. A local build is not evidence that a public deployment exists, and mocked provider tests are not a live integration test.
 
 Local checks were executed on 6 December 2026 with Node 24.22.3 on macOS arm64. The complete dependency audit reported zero vulnerabilities. The Codex app browser verified the demo workspace, source highlighting, pending-confirmation edit labels, all three clipboard exports, dim mode, and responsive panel stacking. These observations are separate from the automated Playwright suite. Live model credentials were absent.
+
+Additional final app-browser checks: all five requested examples; evidence highlighting; confirmed filters and review marks; edit/restore; distinct clipboard exports; help and share dialogs; client-reply rerun with missing-key fallback and preserved combined source; new-request reset; light/dim mode; desktop three-panel and narrow stacked layouts without horizontal page overflow. Browser checks used predefined demos and the real unconfigured-provider failure path, not live-model results.
+
+Publishing: application source pushed to `codex/briefready-full-stack`. GitHub refused workflow-file creation because the available Git credential lacks `workflow` scope, so the workflow is supplied as `docs/ci.workflow.yml` for installation by an authorised maintainer. CI has not been claimed to pass.
