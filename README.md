@@ -1,127 +1,124 @@
 # BriefReady
-### Turning vague client requests into clear, actionable project briefs.
 
-**Team Mezzanine | CodeAstra India 2026 National Hackathon**
+**Team Mezzanine · CodeAstra India 2026**
 
-##  Overview:
+Turn vague client requests into structured, evidence-backed project briefs. **No proof, no claim.**
 
-BriefReady is a proposed AI-assisted solution designed to help freelancers, independent developers, small agencies and clients turn informal or unclear project requests into structured, reviewable project briefs.
+BriefReady implements **Paste → Analyse → Review → Share**. It separates confirmed, unclear, and missing information, links stated requirements to verified source spans, and builds an editable draft from confirmed facts. People review meaning and resolve uncertainty; quotation matching does not guarantee semantic correctness or approve project scope.
 
-Clients often communicate their requirements through scattered messages, incomplete instructions and loosely defined expectations. This creates confusion around project scope, deliverables, timelines and responsibilities.
+The original [Round 1 proposal](BriefReady-Mezzanine.pdf) is preserved. The team's original repository overview is preserved in [docs/ROUND1-README.md](docs/ROUND1-README.md). The implementation follows those requirements and the current build specification.
 
-BriefReady aims to solve this problem by analysing the original request, identifying confirmed information, highlighting missing or conflicting details, and preparing an editable project brief backed by evidence from the client's own words.
+## Run locally
 
-**The core principle: AI should identify what is missing, not invent what was never specified.**
+Prerequisite: Node.js **22.12 or later** and npm.
 
-## Problem Statement:
+```sh
+npm install
+cp .env.example .env
+npm run dev
+```
 
-A project deliverable is not the same as an agreed scope.
+Open **http://127.0.0.1:5173**. Vite proxies `/api` to the local Node server on port 3001. Frontend edits reload automatically; restart the dev command after changing server code or environment variables.
 
-When clients and development teams begin working without clearly defined requirements, they risk:
-- Misunderstanding project expectations.
-- Disagreements over deliverables and responsibilities.
-- Unclear timelines and project boundaries.
-- Repeated clarification rounds.
-- Scope creep and unnecessary rework.
+To use real analysis, put your provider key in `.env`:
 
-BriefReady addresses this gap before the actual work begins.
+```dotenv
+LLM_API_KEY=your_server_side_key
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_MODEL=gpt-4.1-mini
+LLM_TIMEOUT_MS=9000
+```
 
-## Our Solution:
+`OPENAI_API_KEY` is also accepted. Never prefix these variables with `VITE_`: that prefix would expose a value to the browser. The provider must support the OpenAI-compatible Chat Completions API and strict JSON Schema structured output. Configuration is server-side; users cannot override the provider endpoint through the request body.
 
-BriefReady takes an informal client request and transforms it into a structured draft that people can review and edit.
+Without a key, the app still offers clearly labelled, predefined **Demo** examples. Demo results do not call a model and are never labelled live AI analysis. Arbitrary client text requires live analysis; a missing key produces an explicit error and a manual template.
 
-It focuses on three key principles:
+## Use the workspace
 
-1. **Evidence-backed information:** Confirmed requirements are linked to the exact words used in the original request.
-2. **Uncertainty detection:** Vague, missing or contradictory information is clearly highlighted instead of being treated as confirmed.
-3. **Human-controlled decisions:** The generated brief remains editable, and final approval always stays with the people involved.
+1. Paste a nonblank request up to 8,000 JavaScript UTF-16 code units. The original text, including whitespace, is retained.
+2. Analyse with the configured provider, or select a predefined demo example.
+3. Filter the requirement checklist by status and select evidence to highlight its exact location in the original request.
+4. Review the brief and clarification questions. Unresolved fields remain **To be confirmed**. Manual edits are labelled **User edited — pending confirmation**.
+5. Copy the brief, evidence checklist, or questions independently. Incorporate a client reply and rerun analysis when new evidence arrives.
 
-## How It Works:
+Everything remains a draft. Final project sign-off takes place outside BriefReady. Content exists in memory for the current session; reload/close discards it. The app does not create accounts, a database, or permanent project history.
 
-The proposed product workflow consists of four major stages:
+## Verification
 
-1. **Input Validation:** Accepts the client's project request and validates its length while preserving the original input.
-2. **Requirement Extraction:** Breaks the request into smaller, identifiable claims and checks whether each claim is supported by the original text.
-3. **Gap Detection:** Identifies unclear requirements, missing information and conflicting statements.
-4. **Brief Generation:** Produces an editable project brief, an evidence checklist and prioritised clarification questions for client review.
+```sh
+npm test                    # Deterministic engine and server tests
+npm run build               # TypeScript check and production frontend build
+npx playwright install chromium
+npm run test:e2e             # Browser interactions and responsive layouts
+npm run benchmark           # 40 authored fixtures through the real verification engine
+npm run benchmark:live      # Real provider evaluation; requires a key and incurs API usage
+```
 
-## Key Features:
+Benchmark options:
 
-- **Editable Draft Brief:** A structured project document generated from the client's original request.
-- **Evidence Checklist:** Every confirmed requirement can be traced back to an exact source quotation.
-- **Prioritised Clarification Questions:** Highlights the most important unanswered questions first.
-- **Uncertainty Labelling:** Separates confirmed, unclear and missing information.
-- **Human Review:** Keeps the final decision and approval process under human control.
-- **Safe Failure Handling:** Includes a retry mechanism and a manual template fallback to avoid silent failures or data loss.
+```sh
+npm run benchmark -- --split=development
+npm run benchmark -- --split=holdout --json
+npm run benchmark:live -- --split=holdout --json
+```
 
-## Proposed Technology Stack:
+Offline benchmark results measure deterministic processing of **authored extraction fixtures**, not LLM accuracy. The live rubric checks expected categories, statuses, and quoted phrases; it is also not a substitute for independent semantic review. See [evaluation protocol and actual results](docs/EVALUATION.md).
 
-The initial technical direction includes:
+## Deploy to Vercel
 
-| Component | Technology |
-|---|---|
-| Frontend | React + TypeScript |
-| Backend | Node.js |
-| API | Serverless API architecture |
-| AI / Language Processing | Language model provider (to be selected) |
-| Data Handling | Structured JSON responses |
+1. Import this repository into Vercel and select the Vite framework preset.
+2. Use install command `npm ci`, build command `npm run build`, and output directory `dist`.
+3. Configure `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_TIMEOUT_MS` as server environment variables for the intended environments.
+4. Deploy. `api/analyse.ts` runs as a Node serverless function; `vercel.json` supplies the deployment configuration.
+5. Verify a live request, missing-key/error handling in a separate preview environment, and the demo examples. Provider credentials and Vercel project access are required to verify a public live deployment.
 
-The architecture is designed to keep the initial implementation focused on one complete workflow before expanding into additional capabilities.
+`npm run preview` previews the compiled frontend only; it does not emulate Vercel functions. Use `npm run dev` for the complete local workflow, or Vercel's development tooling when testing deployment-specific behavior.
 
-## Validation Plan:
+A public deployment should configure provider spend limits and hosting rate controls. The app intentionally has no account system; anonymous access is not a billing boundary.
 
-The proposed validation process includes:
+The CI workflow is provided as [docs/ci.workflow.yml](docs/ci.workflow.yml). Copy it to `.github/workflows/ci.yml` using a GitHub credential with workflow permission to enable the full test pipeline. The current publishing credential cannot modify workflow files.
 
-- Testing with at least 30 diverse project requests.
-- Two independent reviewers evaluating the generated results.
-- A reserved test set for evaluation.
-- Feedback from five freelancers comparing manual requirement analysis with BriefReady.
-- Checking quotation accuracy, requirement coverage, uncertainty detection, usability and response reliability.
+## API
 
-These are planned evaluation activities, not completed test results.
+`POST /api/analyse` accepts JSON:
 
-## Privacy & Trust:
+```json
+{ "source": "Build a three-page website with no checkout.", "mode": "live" }
+```
 
-BriefReady is designed around responsible AI usage.
+Demo requests use `"mode": "demo"` and a supported `exampleId` with the exact predefined source. `shared/types.ts` defines the public contracts.
 
-- Original client input should remain unchanged.
-- Unsupported requirements should never be presented as confirmed facts.
-- API keys should remain server-side.
-- Client content should not be unnecessarily logged.
-- Generated drafts should remain unapproved until human review.
-- Failures should preserve the original input and provide a manual fallback.
+Success returns the unchanged `source`, explicit `mode`, `requirements`, at most six prioritised `questions`, deterministic `brief` sections, `warnings`, and execution `meta`. Each stated requirement carries a category, status, issue, and one or more `{ quote, start, end }` spans.
 
-## Current Scope & Limitations:
+Errors return `{ "error": { "code", "message", "retryable" }, "fallback"? }`. Recoverable provider or verification failures receive at most one server-side retry. A terminal analysis failure includes a manual draft rather than an invented result; invalid requests receive a structured validation error. No raw provider exception or client content is returned in error messages.
 
-BriefReady is intended as a planning and development proposal at this stage.
+The proposal's illustrative `{ request, projectType? } → items[]` contract is implemented as the typed `{ source, mode, exampleId? } → requirements[]` contract above. `mode` makes demo/live provenance explicit; `projectType` was not added because it would introduce an unevidenced classification input.
 
-Some important considerations include:
-- AI may miss implicit requirements or misunderstand context.
-- Human verification is necessary before approving a project scope.
-- Legal terms, feasibility and project authority require human judgement.
-- Validation benchmarks and performance improvements still need to be measured.
+## Architecture and trust
 
-## Future Possibilities:
+```text
+Client request
+  → input validation
+  → server-side LLM extraction
+  → strict Zod schema validation
+  → UTF-16 evidence verification
+  → conservative uncertainty checks
+  → prioritised clarification questions
+  → deterministic brief construction
+  → human review and labelled edits
+```
 
-Potential future improvements include:
-- Version-controlled project briefs.
-- Multilingual requirement analysis.
-- Project history and change tracking.
-- Integration with project management platforms.
-- Improved collaboration between clients and development teams.
+The engine requires `source.slice(start, end) === quote`, rejects malformed spans and fabricated quotations, and derives displayed requirement text from verified source quotations. It does not trust model-written prose as established facts. Missing information has no invented evidence.
 
-These features would be considered after validating the core workflow.
+- [Architecture and proposal mapping](docs/ARCHITECTURE.md)
+- [Known limitations and privacy](docs/LIMITATIONS.md)
+- [Evaluation protocol and actual results](docs/EVALUATION.md)
+- [40-request benchmark corpus](benchmarks/requests.json)
 
-## Team Mezzanine:
+## Stack and attribution
 
-**Shreyas Kumar** – Product Marketing & Research  
-**Shubham Choudhary** – Technical Development & Testing Support  
-**Sameer Kumar Karn** – Product Development & Technical Architect
+React, TypeScript, Vite, Tailwind CSS, shadcn-style UI primitives with Radix Slot, Lucide icons, Node.js, Zod, Vitest, Playwright, and Vercel. The provider integration uses server-side HTTP requests to a configurable compatible endpoint.
 
-## Hackathon Submission:
+**Team Mezzanine:** Shreyas Kumar, Sameer Kumar Karn, and Shubham Choudhary. Original research, proposal, and credits remain in the preserved Round 1 documents. This implementation was developed with AI coding assistance; reviewers should inspect the source and recorded verification evidence.
 
-**Event:** CodeAstra India 2026 National Hackathon  
-**Project:** BriefReady  
-**Team:** Team Mezzanine
-
-*BriefReady aims to make project communication clearer, expectations more transparent and collaboration more reliable, one well-defined brief at a time.*
+No repository-wide licence was present in the original contribution. Team ownership and third-party package licences remain applicable; the team should choose a project licence before granting broader reuse rights.
