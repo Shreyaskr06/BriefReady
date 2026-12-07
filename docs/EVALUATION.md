@@ -50,7 +50,7 @@ The implementation verification record is completed only after commands are exec
 
 | Check | Recorded result |
 | --- | --- |
-| Unit/API suite (`npm test`) | Passed locally: 57 tests |
+| Unit/API suite (`npm test`) | Passed locally: 65 tests, including 8 static Pages checks |
 | Type check and production build (`npm run build`) | Passed locally: TypeScript and Vite production build |
 | Playwright HTTP suite (`npm run test:e2e -- tests/e2e/http.spec.ts`) | Passed locally: 6 checks across both configured project profiles; no browser required |
 | Browser suite (`npm run test:e2e`) | Local launch blocked by macOS sandbox Mach-port permissions; 28 browser cases authored, not executed. GitHub CI activation blocked by credential workflow scope |
@@ -58,7 +58,7 @@ The implementation verification record is completed only after commands are exec
 | Live-provider corpus (`npm run benchmark:live`) | Not run; requires configured credentials |
 | Independent semantic reviewers | Not conducted |
 | Freelancer usability pilot | Not conducted |
-| Public deployment/live API smoke check | Not yet verified |
+| Public deployment/live API smoke check | Pages files pushed to `gh-pages`; site activation blocked by repository settings permissions. No public live AI deployment verified |
 
 Any later report must identify the revision tested and update these rows with observed results. A local build is not evidence that a public deployment exists, and mocked provider tests are not a live integration test.
 
@@ -67,3 +67,11 @@ Local checks were executed on 6 December 2026 with Node 24.22.3 on macOS arm64. 
 Additional final app-browser checks: all five requested examples; evidence highlighting; confirmed filters and review marks; edit/restore; distinct clipboard exports; help and share dialogs; client-reply rerun with missing-key fallback and preserved combined source; new-request reset; light/dim mode; desktop three-panel and narrow stacked layouts without horizontal page overflow. Browser checks used predefined demos and the real unconfigured-provider failure path, not live-model results.
 
 Publishing: application source pushed to `codex/briefready-full-stack`. GitHub refused workflow-file creation because the available Git credential lacks `workflow` scope, so the workflow is supplied as `docs/ci.workflow.yml` for installation by an authorised maintainer. CI has not been claimed to pass.
+
+### GitHub Pages preparation — 7 December 2026
+
+`npm test` passed all 65 tests. Both `npm run build` and `npm run build:pages` passed TypeScript and Vite production compilation. The Pages artifact has `/BriefReady/` asset paths and `.nojekyll`; its JavaScript contains neither `/api/config` nor `/api/analyse`. The added tests check all six predefined examples, exact evidence spans, demo provenance, changed examples, client replies, and arbitrary/instruction-like text falling back to a manual template.
+
+The app browser verified the compiled Pages artifact: an example with exclusions and a date, clickable source evidence, pending-confirmation edit labels, all three real clipboard exports, reply preservation with a manual template, and light/dim mode. Desktop (1440px) and narrow (390px) layouts had no horizontal overflow. No browser console errors or warnings were observed. These are manual browser observations, not a claimed Playwright browser-suite pass. The static edition does not use a live model. The existing Playwright HTTP suite was also rerun and passed all 6 checks.
+
+Generated files were pushed to `gh-pages` at `e8e4d69`. The authenticated Pages creation request returned HTTP 404; the connected repository account has `push: true`, `admin: false`, and `maintain: false`. Pages configuration requires administrator, maintainer, or equivalent Pages settings permission. The owner must select **Settings → Pages → Deploy from a branch → gh-pages → / (root)**. No public site deployment success is claimed until GitHub enables/builds the site and its URL is verified.

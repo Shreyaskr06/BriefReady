@@ -24,6 +24,8 @@ Input is untrusted. Fixed system instructions and strict output validation reduc
 
 ## Reliability and performance
 
+The GitHub Pages build is a static demo and manual editor. It processes exact predefined fixtures locally, but does not run an LLM or extract requirements from custom input. Custom requests and appended replies produce an explicitly labelled manual template. Live AI requires the separate Node.js backend, such as the included Vercel deployment. No provider keys belong in a Pages build.
+
 Under ten seconds is a target from the proposal, not an unmeasured guarantee. The configured timeout bounds provider work, but network delays, function cold starts, provider congestion, and retries affect end-to-end time. One recoverable retry can still end in a manual template. Provider models must support the structured-output contract; an endpoint that only looks OpenAI-compatible may reject it.
 
 Input is capped at 8,000 JavaScript UTF-16 code units and must contain non-whitespace content. This differs from user-perceived grapheme count for emoji and some scripts. The original string is preserved; offsets refer to that exact version.

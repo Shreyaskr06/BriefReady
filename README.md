@@ -78,6 +78,22 @@ A public deployment should configure provider spend limits and hosting rate cont
 
 The CI workflow is provided as [docs/ci.workflow.yml](docs/ci.workflow.yml). Copy it to `.github/workflows/ci.yml` using a GitHub credential with workflow permission to enable the full test pipeline. The current publishing credential cannot modify workflow files.
 
+## Deploy to GitHub Pages
+
+GitHub Pages hosts the **static demo and manual brief editor**. It cannot run the Node.js AI endpoint. This build labels its hosting mode explicitly, runs predefined examples locally through the same evidence engine, and offers a manual template for custom requests and client replies. It makes no analysis API calls and does not extract requirements from arbitrary text. Use the Vercel deployment above for live AI.
+
+```sh
+npm ci
+npm run build:pages
+npm run preview:pages -- --port 4173
+```
+
+Preview at **http://127.0.0.1:4173/BriefReady/**. The Pages build sets the asset base to `/BriefReady/` and emits `.nojekyll`. The normal `npm run build` keeps the full-stack frontend and root asset paths.
+
+Publish the contents of `dist`, including `.nojekyll`, to the root of the `gh-pages` branch. In **Settings → Pages**, select **Deploy from a branch**, **gh-pages**, and **/ (root)**. A repository administrator, maintainer, or a user with permission to manage Pages settings must enable this. The intended site URL is **https://shreyaskr06.github.io/BriefReady/**. A successful build or branch push alone does not establish that Pages is enabled.
+
+The `gh-pages` branch contains generated public frontend files only. Rebuild and publish it after source changes; pushes to `main` do not automatically rebuild this static branch. No custom Actions workflow or provider key is required for this deployment.
+
 ## API
 
 `POST /api/analyse` accepts JSON:

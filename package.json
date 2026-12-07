@@ -9,7 +9,9 @@
   "scripts": {
     "dev": "concurrently -k -n api,web \"node --import tsx server/dev.ts\" \"vite --host 127.0.0.1\"",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && vite build --mode pages",
     "preview": "vite preview --host 127.0.0.1",
+    "preview:pages": "vite preview --mode pages --host 127.0.0.1",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
