@@ -1,4 +1,4 @@
-# BriefReady
+# [BriefReady](https://shreyaskr06.github.io/BriefReady/)
 
 **Team Mezzanine · CodeAstra India 2026**
 
@@ -6,7 +6,7 @@ Turn vague client requests into structured, evidence-backed project briefs. **No
 
 BriefReady implements **Paste → Analyse → Review → Share**. It separates confirmed, unclear, and missing information, links stated requirements to verified source spans, and builds an editable draft from confirmed facts. People review meaning and resolve uncertainty; quotation matching does not guarantee semantic correctness or approve project scope.
 
-The original [Round 1 proposal](BriefReady-Mezzanine.pdf) is preserved. The team's original repository overview is preserved in [docs/ROUND1-README.md](docs/ROUND1-README.md). The implementation follows those requirements and the current build specification.
+The original [Round 1 proposal](BriefReady-Mezzanine.pdf) is preserved. The team's original repository overview is preserved in [docs/ROUND1-README.md](docs/ROUND1-README.md). The implementation follows those requirements and the current build specification. [Click here to view live](https://shreyaskr06.github.io/BriefReady/)
 
 ## Run locally
 
